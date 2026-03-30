@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberShop - Online Booking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a1a1a',
+                        gold: '#c9a227',
+                        accent: '#f5f5f5',
+                        dark: '#0d0d0d',
+                    },
+                    fontFamily: {
+                        heading: ['Playfair Display', 'serif'],
+                        body: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .gold-border { border-color: #c9a227; }
+        .gold-text { color: #c9a227; }
+        .gold-bg { background-color: #c9a227; }
+        .hover-gold:hover { color: #c9a227; }
+        
+        .service-card, .barber-card {
+            transition: all 0.3s ease;
+        }
+        .service-card:hover, .barber-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(201, 162, 39, 0.15);
+        }
+        
+        .selected-service {
+            border-color: #c9a227 !important;
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.1) 0%, transparent 100%);
+        }
+        
+        .selected-barber {
+            border-color: #c9a227 !important;
+            box-shadow: 0 0 20px rgba(201, 162, 39, 0.3);
+        }
+        
+        .time-slot {
+            transition: all 0.2s ease;
+        }
+        .time-slot:hover:not(.disabled) {
+            border-color: #c9a227;
+            background: rgba(201, 162, 39, 0.1);
+        }
+        
+        .time-slot.selected {
+            background: #c9a227;
+            color: #0d0d0d;
+            border-color: #c9a227;
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-active {
+            background: #c9a227;
+            color: #0d0d0d;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .hero-overlay {
+            background: linear-gradient(135deg, rgba(13, 13, 13, 0.9) 0%, rgba(26, 26, 26, 0.7) 100%);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #c9a227;
+        }
+    </style>
+</head>
+<body class="bg-dark text-white font-body">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-dark/95 backdrop-blur-sm border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="flex items-center gap-2">
+                    <div class="w-10 h-10 gold-bg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C9.5 2 7.5 4 7.5 6.5V9H6V11H7.5V14H6V16H7.5V19H6V21H9.5L11 19H13L14.5 21H18V19H16.5V16H18V14H16.5V11H18V9H16.5V6.5C16.5 4 14.5 2 12 2Z"/>
+                        </svg>
+                    </div>
+                    <span class="font-heading text-xl font-bold">BarberShop</span>
+                </a>
+                
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="hover-gold transition-colors">Bosh sahifa</a>
+                    <a href="#services" class="hover-gold transition-colors">Xizmatlar</a>
+                    <a href="#barbers" class="hover-gold transition-colors">Saralovchilar</a>
+                    <a href="#booking" class="gold-text font-medium">Online yozilish</a>
+                </nav>
+                
+                <a href="#booking" class="hidden sm:block px-6 py-2 gold-bg text-dark font-semibold rounded hover:opacity-90 transition-opacity">
+                    Yozilish
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1920')] bg-cover bg-center"></div>
+        <div class="hero-overlay absolute inset-0"></div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto px-4 text-center animate-fadeIn">
+            <p class="text-gold uppercase tracking-[0.3em] mb-4">Professional Xizmat</p>
+            <h1 class="font-heading text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                Eng Yaxshi <span class="text-gold">Saralovchi</span> <br>Tajriba
+            </h1>
+            <p class="text-gray-400 text-lg md:text-xl mb-10 max-w-2xl mx-auto">
+                Zamonaviy uslub va professional xizmat. Onlayn bron qiling va o'zingizga qulay vaqtni tanlang.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#booking" class="px-8 py-4 gold-bg text-dark font-semibold rounded hover:opacity-90 transition-opacity text-lg">
+                    Hozir yozilish
+                </a>
+                <a href="#services" class="px-8 py-4 border border-white/30 rounded hover:border-gold hover:text-gold transition-colors text-lg">
+                    Xizmatlar
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 bg-primary">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <p class="text-gold uppercase tracking-[0.2em] mb-3">Nima taklif qilamiz</p>
+                <h2 class="font-heading text-4xl md:text-5xl font-bold">Xizmatlar</h2>
+                <div class="w-24 h-1 gold-bg mx-auto mt-6"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Service Cards -->
+                <div class="service-card bg-dark p-8 rounded-lg border border-white/10 cursor-pointer" data-service="haircut" data-price="50000" data-name="Soch kesish">
+                    <div class="w-14 h-14 gold-bg rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C9.5 2 7.5 4 7.5 6.5V9H6V11H7.5V14H6V16H7.5V19H6V21H9.5L11 19H13L14.5 21H18V19H16.5V16H18V14H16.5V11H18V9H16.5V6.5C16.5 4 14.5 2 12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold mb-3">Soch Kesish</h3>
+                    <p class="text-gray-400 text-sm mb-4">Professional soch kesish va shakllantirish</p>
+                    <p class="text-gold text-2xl font-bold">50,000 so'm</p>
+                </div>
+                
+                <div class="service-card bg-dark p-8 rounded-lg border border-white/10 cursor-pointer" data-service="beard" data-price="40000" data-name="Soqol kesish">
+                    <div class="w-14 h-14 gold-bg rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C9 2 6 5 6 8V10C6 11.1 5.1 12 4 12C2.9 12 2 11.1 2 10V8C2 4 6 2 12 2C18 2 22 4 22 8V10C22 11.1 21.1 12 20 12C18.9 12 18 11.1 18 10V8C18 5 15 2 12 2Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold mb-3">Soqol Kesish</h3>
+                    <p class="text-gray-400 text-sm mb-4">Soqolni shakllantirish va parvarish qilish</p>
+                    <p class="text-gold text-2xl font-bold">40,000 so'm</p>
+                </div>
+                
+                <div class="service-card bg-dark p-8 rounded-lg border border-white/10 cursor-pointer" data-service="full" data-price="80000" data-name="To'liq xizmat">
+                    <div class="w-14 h-14 gold-bg rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C15.31 6 18 8.69 18 12C18 15.31 15.31 18 12 18Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold mb-3">To'liq Xizmat</h3>
+                    <p class="text-gray-400 text-sm mb-4">Soch kesish + soqol kesish + yuz yuvish</p>
+                    <p class="text-gold text-2xl font-bold">80,000 so'm</p>
+                </div>
+                
+                <div class="service-card bg-dark p-8 rounded-lg border border-white/10 cursor-pointer" data-service="kids" data-price="35000" data-name="Bolalar kesish">
+                    <div class="w-14 h-14 gold-bg rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 4C9 4 6 6 6 9C6 12 9 14 12 14C15 14 18 12 18 9C18 6 15 4 12 4ZM12 12C9 12 7 10 7 9C7 8 9 6 12 6C15 6 17 8 17 9C17 10 15 12 12 12Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold mb-3">Bolalar Kesish</h3>
+                    <p class="text-gray-400 text-sm mb-4">Bolalar uchun maxsus kesish xizmati</p>
+                    <p class="text-gold text-2xl font-bold">35,000 so'm</p>
+                </div>
+                
+                <div class="service-card bg-dark p-8 rounded-lg border border-white/10 cursor-pointer" data-service="color" data-price="100000" data-name="Bo'yoq xizmati">
+                    <div class="w-14 h-14 gold-bg rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3C7 3 3 7 3 12C3 17 7 21 12 21C17 21 21 17 21 12C21 7 17 3 12 3ZM12 19C8.13 19 5 15.87 5 12C5 8.13 8.13 5 12 5C15.87 5 19 8.13 19 12C19 15.87 15.87 19 12 19Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold mb-3">Bo'yoq Xizmati</h3>
+                    <p class="text-gray-400 text-sm mb-4">Sochni bo'ash va rang berish xizmatlari</p>
+                    <p class="text-gold text-2xl font-bold">100,000 so'm</p>
+                </div>
+                
+                <div class="service-card bg-dark p-8 rounded-lg border border-white/10 cursor-pointer" data-service="facial" data-price="60000" data-name="Facial xizmat">
+                    <div class="w-14 h-14 gold-bg rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-xl font-semibold mb-3">Facial Xizmat</h3>
+                    <p class="text-gray-400 text-sm mb-4">Yuz parvarishi va detox xizmati</p>
+                    <p class="text-gold text-2xl font-bold">60,000 so'm</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barbers Section -->
+    <section id="barbers" class="py-24 bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <p class="text-gold uppercase tracking-[0.2em] mb-3">Jamoamiz</p>
+                <h2 class="font-heading text-4xl md:text-5xl font-bold">Saralovchilar</h2>
+                <div class="w-24 h-1 gold-bg mx-auto mt-6"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="barber-card bg-primary rounded-lg overflow-hidden border border-white/10 cursor-pointer" data-barber="ali" data-name="Ali Valiyev">
+                    <div class="h-64 bg-gradient-to-br from-primary to-gray-800 flex items-center justify-center">
+                        <svg class="w-24 h-24 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-heading text-xl font-semibold">Ali Valiyev</h3>
+                        <p class="text-gold text-sm mt-1">Bosh saralovchi</p>
+                        <p class="text-gray-400 text-sm mt-3">10+ yillik tajriba</p>
+                    </div>
+                </div>
+                
+                <div class="barber-card bg-primary rounded-lg overflow-hidden border border-white/10 cursor-pointer" data-barber="bahodir" data-name="Bahodir Rahimov">
+                    <div class="h-64 bg-gradient-to-br from-primary to-gray-800 flex items-center justify-center">
+                        <svg class="w-24 h-24 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-heading text-xl font-semibold">Bahodir Rahimov</h3>
+                        <p class="text-gold text-sm mt-1">Stylist</p>
+                        <p class="text-gray-400 text-sm mt-3">7 yillik tajriba</p>
+                    </div>
+                </div>
+                
+                <div class="barber-card bg-primary rounded-lg overflow-hidden border border-white/10 cursor-pointer" data-barber="odil" data-name="Odil Karimov">
+                    <div class="h-64 bg-gradient-to-br from-primary to-gray-800 flex items-center justify-center">
+                        <svg class="w-24 h-24 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-heading text-xl font-semibold">Odil Karimov</h3>
+                        <p class="text-gold text-sm mt-1">Beard Expert</p>
+                        <p class="text-gray-400 text-sm mt-3">5 yillik tajriba</p>
+                    </div>
+                </div>
+                
+                <div class="barber-card bg-primary rounded-lg overflow-hidden border border-white/10 cursor-pointer" data-barber="any" data-name="Ixtiyoriy">
+                    <div class="h-64 bg-gradient-to-br from-primary to-gray-800 flex items-center justify-center">
+                        <svg class="w-24 h-24 text-gray-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-heading text-xl font-semibold">Ixtiyoriy</h3>
+                        <p class="text-gold text-sm mt-1">Har qanday usta</p>
+                        <p class="text-gray-400 text-sm mt-3">Birinchi bo'sh</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="py-24 bg-primary">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <p class="text-gold uppercase tracking-[0.2em] mb-3">Bron qiling</p>
+                <h2 class="font-heading text-4xl md:text-5xl font-bold">Online Yozilish</h2>
+                <div class="w-24 h-1 gold-bg mx-auto mt-6"></div>
+            </div>
+            
+            <!-- Step Indicators -->
+            <div class="flex justify-center mb-10">
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold step-active" data-step="1">1</div>
+                    <div class="w-8 sm:w-16 h-0.5 bg-white/20"><div class="step-line-2 h-full bg-white/20 transition-colors"></div></div>
+                    <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-white/10" data-step="2">2</div>
+                    <div class="w-8 sm:w-16 h-0.5 bg-white/20"><div class="step-line-3 h-full bg-white/20 transition-colors"></div></div>
+                    <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-white/10" data-step="3">3</div>
+                    <div class="w-8 sm:w-16 h-0.5 bg-white/20"><div class="step-line-4 h-full bg-white/20 transition-colors"></div></div>
+                    <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-white/10" data-step="4">4</div>
+                </div>
+            </div>
+            
+            <!-- Booking Form -->
+            <div class="bg-dark rounded-2xl p-6 sm:p-10 border border-white/10">
+                <!-- Step 1: Service Selection -->
+                <div class="booking-step" data-step="1">
+                    <h3 class="font-heading text-2xl font-semibold mb-6 text-center">Xizmatni tanlang</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="service-options">
+                        <div class="service-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-service="haircut" data-price="50000" data-name="Soch kesish">
+                            <div class="flex justify-between items-center">
+                                <span>Soch kesish</span>
+                                <span class="text-gold font-semibold">50,000 so'm</span>
+                            </div>
+                        </div>
+                        <div class="service-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-service="beard" data-price="40000" data-name="Soqol kesish">
+                            <div class="flex justify-between items-center">
+                                <span>Soqol kesish</span>
+                                <span class="text-gold font-semibold">40,000 so'm</span>
+                            </div>
+                        </div>
+                        <div class="service-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-service="full" data-price="80000" data-name="To'liq xizmat">
+                            <div class="flex justify-between items-center">
+                                <span>To'liq xizmat</span>
+                                <span class="text-gold font-semibold">80,000 so'm</span>
+                            </div>
+                        </div>
+                        <div class="service-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-service="kids" data-price="35000" data-name="Bolalar kesish">
+                            <div class="flex justify-between items-center">
+                                <span>Bolalar kesish</span>
+                                <span class="text-gold font-semibold">35,000 so'm</span>
+                            </div>
+                        </div>
+                        <div class="service-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-service="color" data-price="100000" data-name="Bo'yoq xizmati">
+                            <div class="flex justify-between items-center">
+                                <span>Bo'yoq xizmati</span>
+                                <span class="text-gold font-semibold">100,000 so'm</span>
+                            </div>
+                        </div>
+                        <div class="service-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-service="facial" data-price="60000" data-name="Facial xizmat">
+                            <div class="flex justify-between items-center">
+                                <span>Facial xizmat</span>
+                                <span class="text-gold font-semibold">60,000 so'm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="next-btn w-full mt-8 py-4 gold-bg text-dark font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Davom etish
+                    </button>
+                </div>
+                
+                <!-- Step 2: Barber Selection -->
+                <div class="booking-step hidden" data-step="2">
+                    <h3 class="font-heading text-2xl font-semibold mb-6 text-center">Sartalovchini tanlang</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="barber-options">
+                        <div class="barber-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-barber="ali" data-name="Ali Valiyev">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">Ali Valiyev</p>
+                                    <p class="text-gold text-sm">Bosh sartalovchi</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="barber-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-barber="bahodir" data-name="Bahodir Rahimov">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">Bahodir Rahimov</p>
+                                    <p class="text-gold text-sm">Stylist</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="barber-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-barber="odil" data-name="Odil Karimov">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12ZM12 14C9.33 14 4 15.34 4 18V20H20V18C20 15.34 14.67 14 12 14Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">Odil Karimov</p>
+                                    <p class="text-gold text-sm">Beard Expert</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="barber-option p-4 border border-white/20 rounded-lg cursor-pointer hover:border-gold transition-colors" data-barber="any" data-name="Ixtiyoriy">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-gray-700 rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="font-semibold">Ixtiyoriy</p>
+                                    <p class="text-gold text-sm">Birinchi bo'sh usta</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 mt-8">
+                        <button class="prev-btn flex-1 py-4 border border-white/30 rounded-lg hover:border-gold transition-colors">
+                            Orqaga
+                        </button>
+                        <button class="next-btn flex-1 py-4 gold-bg text-dark font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Davom etish
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Date & Time -->
+                <div class="booking-step hidden" data-step="3">
+                    <h3 class="font-heading text-2xl font-semibold mb-6 text-center">Sana va vaqtni tanlang</h3>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm text-gray-400 mb-2">Sana</label>
+                        <input type="date" id="booking-date" class="w-full p-4 bg-primary border border-white/20 rounded-lg text-white">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm text-gray-400 mb-2">Vaqt</label>
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3" id="time-slots">
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="09:00">09:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="10:00">10:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="11:00">11:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="12:00">12:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="13:00">13:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="14:00">14:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="15:00">15:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="16:00">16:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="17:00">17:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="18:00">18:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer" data-time="19:00">19:00</div>
+                            <div class="time-slot p-3 border border-white/20 rounded-lg text-center cursor-pointer disabled" data-time="20:00">20:00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 mt-8">
+                        <button class="prev-btn flex-1 py-4 border border-white/30 rounded-lg hover:border-gold transition-colors">
+                            Orqaga
+                        </button>
+                        <button class="next-btn flex-1 py-4 gold-bg text-dark font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Davom etish
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Contact Info -->
+                <div class="booking-step hidden" data-step="4">
+                    <h3 class="font-heading text-2xl font-semibold mb-6 text-center">Ma'lumotlaringiz</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Ism *</label>
+                            <input type="text" id="customer-name" class="w-full p-4 bg-primary border border-white/20 rounded-lg text-white" placeholder="Ismingizni kiriting">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Telefon *</label>
+                            <input type="tel" id="customer-phone" class="w-full p-4 bg-primary border border-white/20 rounded-lg text-white" placeholder="+998 90 123-45-67">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Email</label>
+                            <input type="email" id="customer-email" class="w-full p-4 bg-primary border border-white/20 rounded-lg text-white" placeholder="email@example.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Izoh (ixtiyoriy)</label>
+                            <textarea id="customer-note" class="w-full p-4 bg-primary border border-white/20 rounded-lg text-white h-24" placeholder="Qo'shimcha ma'lumotlar..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Booking Summary -->
+                    <div class="mt-6 p-4 bg-primary rounded-lg border border-gold/30">
+                        <h4 class="font-semibold text-gold mb-3">Buyurtma xulosasi</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Xizmat:</span>
+                                <span id="summary-service">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Saralovchi:</span>
+                                <span id="summary-barber">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Sana:</span>
+                                <span id="summary-date">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Vaqt:</span>
+                                <span id="summary-time">-</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t border-white/10">
+                                <span class="font-semibold">Jami:</span>
+                                <span class="text-gold font-bold" id="summary-price">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 mt-8">
+                        <button class="prev-btn flex-1 py-4 border border-white/30 rounded-lg hover:border-gold transition-colors">
+                            Orqaga
+                        </button>
+                        <button class="submit-btn flex-1 py-4 gold-bg text-dark font-semibold rounded-lg hover:opacity-90 transition-opacity">
+                            Buyurtma tasdiqlash
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark py-16 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-10 h-10 gold-bg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-dark" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C9.5 2 7.5 4 7.5 6.5V9H6V11H7.5V14H6V16H7.5V19H6V21H9.5L11 19H13L14.5 21H18V19H16.5V16H18V14H16.5V11H18V9H16.5V6.5C16.5 4 14.5 2 12 2Z"/>
+                            </svg>
+                        </div>
+                        <span class="font-heading text-xl font-bold">BarberShop</span>
+                    </div>
+                    <p class="text-gray-400">Eng yaxshi saralovchi xizmati. Har doim sizning xizmatingizda.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-heading text-lg font-semibold mb-4">Ish vaqti</h4>
+                    <div class="space-y-2 text-gray-400">
+                        <p>Dushanba - Juma: 09:00 - 20:00</p>
+                        <p>Shanba: 10:00 - 18:00</p>
+                        <p>Yakshanba: Dam olish kuni</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-heading text-lg font-semibold mb-4">Bog'lanish</h4>
+                    <div class="space-y-2 text-gray-400">
+                        <p>Toshkent, Chilonzor tumani</p>
+                        <p>+998 90 123-45-67</p>
+                        <p>info@barbershop.uz</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-white/10 text-center text-gray-500">
+                <p>&copy; 2026 BarberShop. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="relative bg-dark border border-gold/30 rounded-2xl p-8 max-w-md w-full animate-fadeIn">
+                <div class="text-center">
+                    <div class="w-20 h-20 gold-bg rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-10 h-10 text-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-2">Muvaffaqiyatli!</h3>
+                    <p class="text-gray-400 mb-6">Sizning buyurtmangiz qabul qilindi.</p>
+                    
+                    <div class="text-left bg-primary p-4 rounded-lg mb-6">
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Buyurtma raqami:</span>
+                                <span class="text-gold font-mono" id="order-number">#BS0000</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Xizmat:</span>
+                                <span id="modal-service">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Saralovchi:</span>
+                                <span id="modal-barber">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Sana va vaqt:</span>
+                                <span id="modal-datetime">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-sm text-gray-500 mb-6">Tasdiqlash SMS-xabari yuboriladi.</p>
+                    
+                    <button onclick="closeModal()" class="w-full py-4 gold-bg text-dark font-semibold rounded-lg hover:opacity-90 transition-opacity">
+                        Yopish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Booking State
+        const booking = {
+            service: null,
+            barber: null,
+            date: null,
+            time: null,
+            customer: {}
+        };
+        
+        let currentStep = 1;
+        
+        // Initialize date picker with minimum date (today)
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('booking-date');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            dateInput.value = today;
+            booking.date = today;
+            updateDateTimeDisplay();
+        });
+        
+        // Service Selection
+        document.querySelectorAll('.service-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.service-option').forEach(o => o.classList.remove('selected-service'));
+                option.classList.add('selected-service');
+                booking.service = {
+                    id: option.dataset.service,
+                    name: option.dataset.name,
+                    price: parseInt(option.dataset.price)
+                };
+                document.querySelector('.booking-step[data-step="1"] .next-btn').disabled = false;
+            });
+        });
+        
+        // Barber Selection
+        document.querySelectorAll('.barber-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.barber-option').forEach(o => o.classList.remove('selected-barber'));
+                option.classList.add('selected-barber');
+                booking.barber = {
+                    id: option.dataset.barber,
+                    name: option.dataset.name
+                };
+                document.querySelector('.booking-step[data-step="2"] .next-btn').disabled = false;
+            });
+        });
+        
+        // Date Selection
+        document.getElementById('booking-date').addEventListener('change', (e) => {
+            booking.date = e.target.value;
+            updateDateTimeDisplay();
+            checkStep3Complete();
+        });
+        
+        // Time Selection
+        document.querySelectorAll('.time-slot:not(.disabled)').forEach(slot => {
+            slot.addEventListener('click', () => {
+                document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                slot.classList.add('selected');
+                booking.time = slot.dataset.time;
+                updateDateTimeDisplay();
+                checkStep3Complete();
+            });
+        });
+        
+        function checkStep3Complete() {
+            const btn = document.querySelector('.booking-step[data-step="3"] .next-btn');
+            btn.disabled = !(booking.date && booking.time);
+        }
+        
+        function updateDateTimeDisplay() {
+            if (booking.date && booking.time) {
+                const summaryDate = document.getElementById('summary-date');
+                const summaryTime = document.getElementById('summary-time');
+                if (summaryDate) summaryDate.textContent = formatDate(booking.date);
+                if (summaryTime) summaryTime.textContent = booking.time;
+            }
+        }
+        
+        // Step Navigation
+        document.querySelectorAll('.next-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentStep < 4) {
+                    goToStep(currentStep + 1);
+                }
+            });
+        });
+        
+        document.querySelectorAll('.prev-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentStep > 1) {
+                    goToStep(currentStep - 1);
+                }
+            });
+        });
+        
+        function goToStep(step) {
+            // Update booking summary on step 4
+            if (step === 4) {
+                document.getElementById('summary-service').textContent = booking.service?.name || '-';
+                document.getElementById('summary-barber').textContent = booking.barber?.name || '-';
+                document.getElementById('summary-price').textContent = booking.service?.price ? formatPrice(booking.service.price) : '-';
+            }
+            
+            // Hide current step
+            document.querySelector(`.booking-step[data-step="${currentStep}"]`).classList.add('hidden');
+            
+            // Show new step
+            currentStep = step;
+            document.querySelector(`.booking-step[data-step="${currentStep}"]`).classList.remove('hidden');
+            
+            // Update step indicators
+            updateStepIndicators();
+        }
+        
+        function updateStepIndicators() {
+            for (let i = 1; i <= 4; i++) {
+                const indicator = document.querySelector(`.step-indicator[data-step="${i}"]`);
+                if (i <= currentStep) {
+                    indicator.classList.add('step-active');
+                    indicator.classList.remove('bg-white/10');
+                } else {
+                    indicator.classList.remove('step-active');
+                    indicator.classList.add('bg-white/10');
+                }
+            }
+            
+            // Update step lines
+            if (currentStep >= 2) document.querySelector('.step-line-2').classList.add('bg-gold');
+            if (currentStep >= 3) document.querySelector('.step-line-3').classList.add('bg-gold');
+            if (currentStep >= 4) document.querySelector('.step-line-4').classList.add('bg-gold');
+        }
+        
+        // Form Submission
+        document.querySelector('.submit-btn').addEventListener('click', () => {
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const email = document.getElementById('customer-email').value.trim();
+            const note = document.getElementById('customer-note').value.trim();
+            
+            // Validation
+            if (!name) {
+                alert('Iltimos, ismingizni kiriting!');
+                return;
+            }
+            if (!phone) {
+                alert('Iltimos, telefon raqamingizni kiriting!');
+                return;
+            }
+            if (!/^\+?[\d\s\-\(\)]{9,}$/.test(phone)) {
+                alert('Telefon raqami noto\'g\'ri formatda!');
+                return;
+            }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert('Email noto\'g\'ri formatda!');
+                return;
+            }
+            
+            // Save customer info
+            booking.customer = { name, phone, email, note };
+            
+            // Generate order number
+            const orderNumber = 'BS' + Math.floor(1000 + Math.random() * 9000);
+            
+            // Log booking data (simulated backend)
+            console.log('=== NEW BOOKING ===');
+            console.log('Order:', orderNumber);
+            console.log('Service:', booking.service);
+            console.log('Barber:', booking.barber);
+            console.log('Date:', booking.date);
+            console.log('Time:', booking.time);
+            console.log('Customer:', booking.customer);
+            
+            // Show success modal
+            document.getElementById('order-number').textContent = '#' + orderNumber;
+            document.getElementById('modal-service').textContent = booking.service?.name;
+            document.getElementById('modal-barber').textContent = booking.barber?.name;
+            document.getElementById('modal-datetime').textContent = formatDate(booking.date) + ' ' + booking.time;
+            document.getElementById('success-modal').classList.remove('hidden');
+            
+            // Reset form
+            resetForm();
+        });
+        
+        function closeModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+        
+        function resetForm() {
+            booking.service = null;
+            booking.barber = null;
+            booking.date = null;
+            booking.time = null;
+            booking.customer = {};
+            
+            document.querySelectorAll('.service-option, .barber-option').forEach(el => {
+                el.classList.remove('selected-service', 'selected-barber');
+            });
+            document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.next-btn').forEach(btn => btn.disabled = true);
+            document.getElementById('customer-name').value = '';
+            document.getElementById('customer-phone').value = '';
+            document.getElementById('customer-email').value = '';
+            document.getElementById('customer-note').value = '';
+            
+            goToStep(1);
+        }
+        
+        // Helper Functions
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('uz-UZ', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        function formatPrice(price) {
+            return price.toLocaleString('uz-UZ') + ' so\'m';
+        }
+        
+        // Close modal on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
